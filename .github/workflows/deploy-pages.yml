@@ -43,17 +43,21 @@ jobs:
             test -s "site/assets/$asset"
           done
 
-      - name: Apply refreshed homepage and profile photo
+      - name: Prepare refreshed homepage and profile photo
         run: |
           set -euo pipefail
           curl -fL --retry 3 --retry-delay 2 \
             "https://backend.composio.dev/api/v3/sl/dUeP94Ybhm" \
             -o overlay.zip
           unzip -q overlay.zip -d overrides
-          test -f overrides/overlay/index.html.gz
           test -f overrides/overlay/assets/profile-vaibhav.webp
-          gzip -dc overrides/overlay/index.html.gz > site/index.html
           cp overrides/overlay/assets/profile-vaibhav.webp site/assets/profile-vaibhav.webp
+          if [ -f site-source/index.html ]; then
+            cp site-source/index.html site/index.html
+          else
+            test -f overrides/overlay/index.html.gz
+            gzip -dc overrides/overlay/index.html.gz > site/index.html
+          fi
           grep -q "9561963384" site/index.html
           grep -q "profile-vaibhav.webp" site/index.html
           test -s site/assets/profile-vaibhav.webp
