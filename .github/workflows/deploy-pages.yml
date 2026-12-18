@@ -1,0 +1,43 @@
+name: Publish portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the complete portfolio package
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://d2ol7oe51mr4n9.cloudfront.net/user_3Mmya3MYviPtBVI61TGqg2gyNDW/acbecbf4-de49-4c84-8b9e-c09c8bea8172.zip" \
+            -o portfolio.zip
+          unzip -q portfolio.zip -d extracted
+          test -f extracted/vaibhav_portfolio/index.html
+          mkdir site
+          cp -a extracted/vaibhav_portfolio/. site/
+          test -f site/index.html
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
