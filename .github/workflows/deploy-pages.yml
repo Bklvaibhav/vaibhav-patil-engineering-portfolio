@@ -25,19 +25,41 @@ jobs:
         run: |
           set -euo pipefail
           curl -fL --retry 3 --retry-delay 2 \
-            "https://d2ol7oe51mr4n9.cloudfront.net/user_3Mmya3MYviPtBVI61TGqg2gyNDW/acbecbf4-de49-4c84-8b9e-c09c8bea8172.zip" \
+            "https://d2ol7oe51mr4n9.cloudfront.net/user_3Mmya3MYviPtBVI61TGq2gyNDW/acbecbf4-de49-4c84-8b9e-c09c8bea8172.zip" \
             -o portfolio.zip
           unzip -q portfolio.zip -d extracted
           test -f extracted/vaibhav_portfolio/index.html
+
+      - name: Apply refreshed homepage and profile photo
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://backend.composio.dev/api/v3/sl/dUeP94Ybhm" \
+            -o overlay.zip
+          unzip -q overlay.zip -d overrides
+          test -f overrides/overlay/index.html.gz
+          test -f overrides/overlay/assets/profile-vaibhav.webp
+          gzip -dc overrides/overlay/index.html.gz > extracted/vaibhav_portfolio/index.html
+          cp overrides/overlay/assets/profile-vaibhav.webp extracted/vaibhav_portfolio/assets/profile-vaibhav.webp
+          grep -q "9561963384" extracted/vaibhav_portfolio/index.html
+          grep -q "profile-vaibhav.webp" extracted/vaibhav_portfolio/index.html
+
+      - name: Assemble website
+        run: |
+          set -euo pipefail
           mkdir site
           cp -a extracted/vaibhav_portfolio/. site/
           test -f site/index.html
+          test -f site/assets/profile-vaibhav.webp
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
