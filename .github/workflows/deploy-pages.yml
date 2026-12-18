@@ -21,14 +21,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download the complete portfolio package
+      - name: Reuse the existing portfolio project media
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 2 \
-            "https://d2ol7oe51mr4n9.cloudfront.net/user_3Mmya3MYviPtBVI61TGq2gyNDW/acbecbf4-de49-4c84-8b9e-c09c8bea8172.zip" \
-            -o portfolio.zip
-          unzip -q portfolio.zip -d extracted
-          test -f extracted/vaibhav_portfolio/index.html
+          BASE_URL="https://bklvaibhav.github.io/vaibhav-patil-engineering-portfolio"
+          mkdir -p site/assets
+          for asset in \
+            alu-simulation.jpg \
+            digital-logic-circuit.jpg \
+            led-cube-demo-1-thumb.jpg \
+            led-cube-demo-1.mp4 \
+            led-cube-demo-2-thumb.jpg \
+            led-cube-demo-2.mp4 \
+            led-cube-hardware.jpg \
+            tects64-testbench.jpg \
+            tects64-waveform.jpg; do
+            curl -fL --retry 3 --retry-delay 2 \
+              "$BASE_URL/assets/$asset" \
+              -o "site/assets/$asset"
+            test -s "site/assets/$asset"
+          done
 
       - name: Apply refreshed homepage and profile photo
         run: |
@@ -39,18 +51,13 @@ jobs:
           unzip -q overlay.zip -d overrides
           test -f overrides/overlay/index.html.gz
           test -f overrides/overlay/assets/profile-vaibhav.webp
-          gzip -dc overrides/overlay/index.html.gz > extracted/vaibhav_portfolio/index.html
-          cp overrides/overlay/assets/profile-vaibhav.webp extracted/vaibhav_portfolio/assets/profile-vaibhav.webp
-          grep -q "9561963384" extracted/vaibhav_portfolio/index.html
-          grep -q "profile-vaibhav.webp" extracted/vaibhav_portfolio/index.html
-
-      - name: Assemble website
-        run: |
-          set -euo pipefail
-          mkdir site
-          cp -a extracted/vaibhav_portfolio/. site/
-          test -f site/index.html
-          test -f site/assets/profile-vaibhav.webp
+          gzip -dc overrides/overlay/index.html.gz > site/index.html
+          cp overrides/overlay/assets/profile-vaibhav.webp site/assets/profile-vaibhav.webp
+          grep -q "9561963384" site/index.html
+          grep -q "profile-vaibhav.webp" site/index.html
+          test -s site/assets/profile-vaibhav.webp
+          test -s site/assets/led-cube-demo-1.mp4
+          test -s site/assets/led-cube-demo-2.mp4
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
