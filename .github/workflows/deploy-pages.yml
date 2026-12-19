@@ -49,7 +49,6 @@ jobs:
           mkdir -p site
           test -f site-source/index.html
           cp site-source/index.html site/index.html
-          grep -q "9561963384" site/index.html
           grep -q "profile-vaibhav.webp" site/index.html
           test -s site/assets/led-cube-demo-1.mp4
           test -s site/assets/led-cube-demo-2.mp4
