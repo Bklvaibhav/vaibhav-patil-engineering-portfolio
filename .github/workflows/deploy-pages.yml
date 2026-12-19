@@ -45,6 +45,8 @@ jobs:
               -o "site/assets/$asset"
             test -s "site/assets/$asset"
           done
+          cp site-source/assets/profile-vaibhav.webp site/assets/profile-vaibhav.webp
+          test -s site/assets/profile-vaibhav.webp
 
       - name: Prepare the committed portfolio homepage
         run: |
