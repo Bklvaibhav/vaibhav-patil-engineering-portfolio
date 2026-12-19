@@ -25,7 +25,7 @@ jobs:
       - name: Reuse the existing portfolio project media
         run: |
           set -euo pipefail
-          BASE_URL="https://bklvaibhav.github.io/vaibhav-patil-engineering-portfolio"
+          BASE_URL="https://vaibhavpatilx64.github.io/vaibhav-patil-engineering-portfolio"
           mkdir -p site/assets
           for asset in \
             alu-simulation.jpg \
